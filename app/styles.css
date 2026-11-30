@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+  color: #182822;
+  background: #f5f7f3;
+  --muted: #4b6358;
+  --line: #dbe4dd;
+  --green: #19533e;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+h1, p, dd { margin: 0; }
+p { line-height: 1.55; }
+a { color: var(--green); font-weight: 650; }
+:focus-visible { outline: 2px solid #317656; outline-offset: 3px; }
+
+.login-shell {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: radial-gradient(ellipse at 50% 30%, #e5efe3, transparent 65%);
+}
+
+.login-card {
+  width: 90vw;
+  padding: clamp(1.5rem, 5vw, 2.4rem);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 45px #244b2910;
+  display: flex;
+  justify-content: space-between;
+}
+
+.login-card h1 { font-size: clamp(1.65rem, 5vw, 2rem); letter-spacing: -.045em; }
+.login-form { display: grid; gap: 1rem; margin-top: 1.45rem; }
+.login-form label { display: grid; gap: .38rem; font-size: .86rem; font-weight: 650; }
+.login-form input {
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid #bdccc1;
+  border-radius: 8px;
+  background: #fcfdfb;
+  color: #182822;
+  font-weight: 400;
+}
+
+.button {
+  min-height: 42px;
+  padding: .5rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green);
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) { background: #edf5ee; }
+.primary { color: #fff; background: var(--green); border-color: var(--green); }
+.primary:hover:not(:disabled) { background: #103b2b; }
+.button:disabled { opacity: .65; cursor: wait; }
+.form-error { color: #a12626; font-size: .85rem; }
+.form-hint { margin-top: -.55rem; color: var(--muted); font-size: .82rem; }
+.account-switch { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+.account-details { display: grid; gap: .85rem; margin: 1.25rem 0 1.5rem; }
+.account-details dt { color: var(--muted); font-size: .8rem; font-weight: 650; }
+.account-details dd { margin-top: .25rem; overflow-wrap: anywhere; }
+.account-shell { align-content: center; gap: 1rem; }
+.subscriptions-card:has(.subscriptions-portal:not(:empty)) { width: min(90vw, 100%); }
+.subscriptions-portal:not(:empty), .subscriptions-card > .form-error { margin-top: 1rem; }
