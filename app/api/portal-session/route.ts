@@ -35,15 +35,17 @@ export async function POST(request: Request) {
   }
 
   const apiBase = (process.env.FINTESA_API_BASE || `${portalOrigin}/api/platform`).replace(/\/$/, '')
+  const testMode = process.env.FINTESA_TEST_MODE === 'true'
 
   try {
-    const response = await fetch(`${apiBase}/v1/integration/embed/portal-sessions`, {
+    const response = await fetch(`${apiBase}/v1/integration/embed/customers/portal-sessions`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${FINTESA_MERCHANT_SECRET}`,
         'Content-Type': 'application/json',
+        ...(testMode ? { 'X-Test-Mode': 'true' } : {}),
       },
-      body: JSON.stringify({ email: user.email, origin: appOrigin, return_url: `${appOrigin}/account` }),
+      body: JSON.stringify({ customer_email: user.email, origin: appOrigin }),
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
