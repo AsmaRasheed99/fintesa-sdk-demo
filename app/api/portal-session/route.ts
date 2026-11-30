@@ -56,6 +56,13 @@ export async function POST(request: Request) {
       if (response.status === 403) {
         if (payload?.error === 'origin_not_approved') return fail('origin_not_approved', 403)
       }
+      console.error('[portal-session] upstream error', response.status, payload?.error)
+      if (!formSubmission) {
+        return Response.json(
+          { error: 'portal_unavailable', upstream: { status: response.status, error: payload?.error } },
+          { status: 502, headers },
+        )
+      }
       return fail('portal_unavailable', 502)
     }
 
@@ -74,7 +81,8 @@ export async function POST(request: Request) {
       return redirectTo(destination)
     }
     return Response.json({ sessionUrl: session_url, directUrl: direct_url, expiresIn: expires_in }, { headers })
-  } catch {
+  } catch (error) {
+    console.error('[portal-session] upstream request failed', error instanceof Error ? error.message : String(error))
     return fail('portal_unavailable', 502)
   }
 }
