@@ -50,18 +50,24 @@ export async function POST(request: Request) {
       redirect: 'error',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
     })
-    const payload = await response.json().catch(() => null)
+    const raw = await response.text()
+    let payload: any = null
+    try { payload = raw ? JSON.parse(raw) : null } catch { payload = null }
     if (response.status === 404 && payload?.error === 'customer_not_found') return empty()
     if (!response.ok) {
-      if (response.status === 403) {
-        if (payload?.error === 'origin_not_approved') return fail('origin_not_approved', 403)
+      if (response.status === 403 && payload?.error === 'origin_not_approved') return fail('origin_not_approved', 403)
+      const upstream = {
+        status: response.status,
+        error: payload?.error,
+        message: payload?.message,
+        contentType: response.headers.get('content-type') ?? undefined,
+        server: response.headers.get('server') ?? undefined,
+        cfMitigated: response.headers.get('cf-mitigated') ?? undefined,
+        body: payload ? undefined : raw.slice(0, 400),
       }
-      console.error('[portal-session] upstream error', response.status, payload?.error)
+      console.error('[portal-session] upstream error', JSON.stringify(upstream))
       if (!formSubmission) {
-        return Response.json(
-          { error: 'portal_unavailable', upstream: { status: response.status, error: payload?.error } },
-          { status: 502, headers },
-        )
+        return Response.json({ error: 'portal_unavailable', upstream }, { status: 502, headers })
       }
       return fail('portal_unavailable', 502)
     }
